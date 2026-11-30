@@ -22,7 +22,7 @@ Jank:
 - With `Complementary Reimagined 5.1.1`, when dropping an instanced chess piece (and waiting a moment before pickup) on pickup GL errors are thrown
 - Check if resize GL error is somehow caused by the render related source sets
 - figure out where OF creates/handles its `internal` shader
-- there is a potential recursive death loop in `AdvancedShadowCullingFrustumMixin`
+- ~~there is a potential recursive death loop in `AdvancedShadowCullingFrustumMixin`~~
 
 <hr/>
 

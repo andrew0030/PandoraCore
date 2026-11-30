@@ -20,6 +20,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
@@ -696,7 +698,7 @@ public class PaCoConfigScreen extends Screen {
         // NOTE: This also clears and repopulates the lists used above to remove the old widgets
         this.fieldInit();
         // Adds new widgets based on the newly populated lists
-        this.navButtons.forEach(this::addWidget);
+        this.addWidgetsBefore(this.navButtons, this.backButton);
         if (this.navMenuEntriesHeight > this.navMenuBottomHeight) { // We only add it if its needed
             this.navScrollBar = new PaCoVerticalSlider(this.navMenuWidthStart + this.navMenuWidth - 7, this.navMenuBottomStart + PaCoGuiUtils.PADDING_TWO, 6, this.navMenuBottomHeight - PaCoGuiUtils.PADDING_FOUR, 0, (this.navMenuEntriesHeight - this.navMenuBottomHeight), 0, 1)
                     .setSilent(true)
@@ -706,7 +708,7 @@ public class PaCoConfigScreen extends Screen {
                     .setFocusReactangleMode(FocusRectangleMode.HANDLE_CENTER)
                     .setSliderTexture(TEXTURE, 0, 54, 6, 54, 6, 18, 1)
                     .setHandleTexture(TEXTURE, 12, 54, 20, 54, 8, 18, 1);
-            this.addWidget(this.navScrollBar);
+            this.addWidgetBefore(this.navScrollBar, this.backButton);
             // Applies the previous scroll offset if the UI didn't resize
             if (prevNavScrollMax != 0 && prevNavScrollMax == this.navScrollBar.getMaxValue())
                 this.navScrollBar.setValue(prevNavScrollVal);
@@ -721,7 +723,7 @@ public class PaCoConfigScreen extends Screen {
                     .setFocusReactangleMode(FocusRectangleMode.HANDLE_CENTER)
                     .setSliderTexture(TEXTURE, 0, 54, 6, 54, 6, 18, 1)
                     .setHandleTexture(TEXTURE, 12, 54, 20, 54, 8, 18, 1);
-            this.addWidget(this.navHrzScrollBar);
+            this.addWidgetBefore(this.navHrzScrollBar, this.backButton);
             // Applies the previous scroll offset if the UI didn't resize
             if (prevNavHrzScrollMax != 0 && prevNavHrzScrollMax == this.navHrzScrollBar.getMaxValue())
                 this.navHrzScrollBar.setValue(prevNavHrzScrollVal);
@@ -735,11 +737,49 @@ public class PaCoConfigScreen extends Screen {
                 .setFocusReactangleMode(FocusRectangleMode.HANDLE_CENTER)
                 .setSliderTexture(TEXTURE, 0, 54, 6, 54, 6, 18, 1)
                 .setHandleTexture(TEXTURE, 12, 54, 20, 54, 8, 18, 1);
-            this.addWidget(this.entriesScrollBar);
+            this.addWidgetBefore(this.entriesScrollBar, this.backButton);
         }
-        this.visibleEntries.forEach(element -> element.getWidgets().forEach(this::addWidget));
+        this.visibleEntries.forEach(element -> this.addWidgetsBefore(element.getWidgets(), this.backButton));
+    }
 
-        // TODO action buttons index moves under nav menu buttons on refresh, they should stay at the end
+    /**
+     * Functions the same as {@link #addWidget}, but inserts the listener before the given element.
+     *
+     * @param listener The listener that will be inserted
+     * @param element  The element to insert the listener before of
+     * @return The given listener.
+     */
+    private <T extends GuiEventListener & NarratableEntry, U extends GuiEventListener & NarratableEntry> T addWidgetBefore(T listener, U element) {
+        // Adds to the children list
+        int index = this.children.indexOf(element);
+        if (index == -1 ) index = this.children.size();
+        this.children.add(index, listener);
+        // Adds to the narratables list
+        index = this.narratables.indexOf(element);
+        if (index == -1 ) index = this.narratables.size();
+        this.narratables.add(index, listener);
+
+        return listener;
+    }
+
+    /**
+     * Functions the same as {@link #addWidget}, but bulk inserts the listeners before the given element.
+     *
+     * @param listeners The listeners that will be inserted
+     * @param element   The element to insert the listener before of
+     * @return The given listener.
+     */
+    private <T extends GuiEventListener & NarratableEntry, U extends GuiEventListener & NarratableEntry> List<T> addWidgetsBefore(List<T> listeners, U element) {
+        // Adds to the children list
+        int index = this.children.indexOf(element);
+        if (index == -1 ) index = this.children.size();
+        this.children.addAll(index, listeners);
+        // Adds to the narratables list
+        index = this.narratables.indexOf(element);
+        if (index == -1 ) index = this.narratables.size();
+        this.narratables.addAll(index, listeners);
+
+        return listeners;
     }
 
     /**

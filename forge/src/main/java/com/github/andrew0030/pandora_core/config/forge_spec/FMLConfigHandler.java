@@ -80,10 +80,17 @@ public class FMLConfigHandler {
 
     private void handleInteger(FMLConfig.ConfigValue value, String path) {
         @SuppressWarnings("unchecked")
-        ConfigDataHolder<Integer> holder = (ConfigDataHolder<Integer>) this.dataHolders.getOrDefault(path, new FMLConfigDataHolderEntry<>(value));
+        FMLConfigDataHolderEntry<Integer> holder = (FMLConfigDataHolderEntry<Integer>) this.dataHolders.getOrDefault(path, new FMLConfigDataHolderEntry<>(value));
         holder.setPath(path);
         holder.setConfigEntryFactory(IntegerEntry::new);
         this.extractMetadata(holder, value);
+        // Forge doesn't provide ranges by default, but passing in invalid values causes some
+        // big issues so as a QoL feature we add some ranges manually to prevent said issues.
+        switch (path) {
+            case "maxThreads" -> holder.setRange(-1, null);
+            case "earlyWindowWidth", "earlyWindowHeight" -> holder.setRange(1, null);
+            case "earlyWindowFBScale" -> holder.setRange(1, 38);
+        }
         this.dataHolders.put(path, holder);
     }
 
